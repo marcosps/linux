@@ -1118,6 +1118,8 @@ static int klp_check_patch(struct klp_patch *patch)
 	return 0;
 }
 
+#include "helper_rust.h"
+
 /**
  * klp_enable_patch() - enable the livepatch
  * @patch:	patch to be enabled
@@ -1152,6 +1154,8 @@ int klp_enable_patch(struct klp_patch *patch)
 		pr_warn("This architecture doesn't have support for the livepatch consistency model.\n");
 		pr_warn("The livepatch transition may never complete.\n");
 	}
+
+	pr_info("Calling a simple function from Rust, to 11 + 22: %d", sum_from_rust(11, 22));
 
 	mutex_lock(&klp_mutex);
 
