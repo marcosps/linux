@@ -19,6 +19,7 @@ struct md4_ctx {
 	u64 byte_count;
 };
 
+void md4_transform_rust(u32 *hash, u32 const *in);
 
 int cifs_md4_init(struct md4_ctx *mctx);
 int cifs_md4_init_rust(struct md4_ctx *mctx);
