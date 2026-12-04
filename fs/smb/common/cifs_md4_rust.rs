@@ -123,6 +123,30 @@ pub extern "C" fn md4_transform_rust(hash: *mut u32, block: *const u32) {
     hash_words[3] = hash_words[3].wrapping_add(d);
 }
 
+fn le32_to_cpu_slice(words: &mut [u32]) {
+    for word in words.iter_mut() {
+        *word = u32::from_le(*word);
+    }
+}
+
+fn le32_to_cpu_array(buf: *mut u32, len: usize) {
+    if buf.is_null() || len == 0 {
+        return;
+    }
+
+    let words = unsafe { core::slice::from_raw_parts_mut(buf, len) };
+    le32_to_cpu_slice(words);
+}
+
+#[export]
+/// Helper to handle the endianess of md4 context before transforming
+pub extern "C" fn md4_transform_helper_rust(mctx: *mut md4_ctx) {
+    unsafe {
+        le32_to_cpu_array((*mctx).block.as_mut_ptr(), (*mctx).block.len());
+        md4_transform_rust((*mctx).hash.as_mut_ptr(), (*mctx).block.as_mut_ptr());
+    }
+}
+
 #[export]
 // #[inline(always)]
 /// Initialize the md4_ctx structure

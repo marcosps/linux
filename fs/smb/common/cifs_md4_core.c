@@ -27,12 +27,6 @@
 MODULE_DESCRIPTION("MD4 Message Digest Algorithm (RFC1320)");
 MODULE_LICENSE("GPL");
 
-static inline void md4_transform_helper(struct md4_ctx *ctx)
-{
-	le32_to_cpu_array(ctx->block, ARRAY_SIZE(ctx->block));
-	md4_transform_rust(ctx->hash, ctx->block);
-}
-
 // FIXME: The wrpper is necessary otherwise we can't trace the Rust function
 // TODO: Check why is this
 int cifs_md4_init(struct md4_ctx *mctx)
@@ -56,13 +50,13 @@ int cifs_md4_update(struct md4_ctx *mctx, const u8 *data, unsigned int len)
 	memcpy((char *)mctx->block + (sizeof(mctx->block) - avail),
 	       data, avail);
 
-	md4_transform_helper(mctx);
+	md4_transform_helper_rust(mctx);
 	data += avail;
 	len -= avail;
 
 	while (len >= sizeof(mctx->block)) {
 		memcpy(mctx->block, data, sizeof(mctx->block));
-		md4_transform_helper(mctx);
+		md4_transform_helper_rust(mctx);
 		data += sizeof(mctx->block);
 		len -= sizeof(mctx->block);
 	}
@@ -82,7 +76,7 @@ int cifs_md4_final(struct md4_ctx *mctx, u8 *out)
 	*p++ = 0x80;
 	if (padding < 0) {
 		memset(p, 0x00, padding + sizeof(u64));
-		md4_transform_helper(mctx);
+		md4_transform_helper_rust(mctx);
 		p = (char *)mctx->block;
 		padding = 56;
 	}
