@@ -21,6 +21,7 @@ struct md4_ctx {
 
 
 int cifs_md4_init(struct md4_ctx *mctx);
+int cifs_md4_init_rust(struct md4_ctx *mctx);
 int cifs_md4_update(struct md4_ctx *mctx, const u8 *data, unsigned int len);
 int cifs_md4_final(struct md4_ctx *mctx, u8 *out);
 

@@ -124,16 +124,11 @@ static inline void md4_transform_helper(struct md4_ctx *ctx)
 	md4_transform(ctx->hash, ctx->block);
 }
 
+// FIXME: The wrpper is necessary otherwise we can't trace the Rust function
+// TODO: Check why is this
 int cifs_md4_init(struct md4_ctx *mctx)
 {
-	memset(mctx, 0, sizeof(struct md4_ctx));
-	mctx->hash[0] = 0x67452301;
-	mctx->hash[1] = 0xefcdab89;
-	mctx->hash[2] = 0x98badcfe;
-	mctx->hash[3] = 0x10325476;
-	mctx->byte_count = 0;
-
-	return 0;
+	return cifs_md4_init_rust(mctx);
 }
 EXPORT_SYMBOL_GPL(cifs_md4_init);
 
